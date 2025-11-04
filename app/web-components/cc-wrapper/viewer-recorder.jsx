@@ -55,7 +55,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
     else {
       // we need to calculate the position of everything if rendered on the server, based on some size.
       let width, height
-      if (this.props.browserConfig.type === 'bot') {
+      if (this.props.browserConfig?.type === 'bot') {
         // running on a bot
         width = 1200 //Facebook image post size: 1200 x 900
         height = 900
@@ -140,7 +140,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
       },
 
       buttonBarStyle: {
-        bottom: '5vh',
+        bottom: '1rem',
         height: '14vh',
         position: 'absolute',
       },
@@ -164,7 +164,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
     if (typeof ResolutionToFontSizeTable[key] === 'number') {
       newFontSize = ResolutionToFontSizeTable[key]
     } else {
-      logger.trace('Undebate.calcFontSize not found', this.props.browserConfig.type, key, navigator.userAgent)
+      logger.trace('Undebate.calcFontSize not found', this.props.browserConfig?.type, key, navigator.userAgent)
     }
 
     if (!newFontSize) {
@@ -244,8 +244,12 @@ class ViewerRecorder extends ViewerRecorderLogic {
         let seatVerticalPitch = seatWidthRatio * HDRatio * width + verticalSeatSpace
         let seatLeft = seatStyle.nextUp.left //Math.min(seatStyle.nextUp.left, horizontalSeatSpace)
 
+        buttonBarStyle.width = (parseInt(seatStyle.speaking.width) * 7) / 6 + 'vw' // three are 7 buttons, 5 should be under the speaking window
+        buttonBarStyle.left = (100 - parseInt(buttonBarStyle.width)) / 2 + 'vw'
+        buttonBarStyle.height = ((((parseInt(buttonBarStyle.width) / 7) * 140) / 100) * width * 0.8) / 100 + 'px' // there are 7 buttons. the aspect ratio of the button is 100 wide by 140 tall and we are scaling the icon to 80% of it's div
+
         // down the left side
-        while (seatTop + seatVerticalPitch < height && seat <= 7) {
+        while (seatTop + seatVerticalPitch < (height - parseInt(buttonBarStyle.height)) && seat <= 7) {
           seatStyle['seat' + seat].top = seatTop
           seatStyle['seat' + seat].left = seatLeft
           seatStyle['seat' + seat].width = seatWidthRatio * 100 + 'vw'
@@ -253,7 +257,8 @@ class ViewerRecorder extends ViewerRecorderLogic {
           seat++
         }
 
-        seatTop = height - seatWidthRatio * HDRatio * width - verticalSeatSpace
+        //seatTop = height - seatWidthRatio * HDRatio * width - verticalSeatSpace
+        seatTop = parseInt(seatStyle.speaking.top) + ((parseInt(seatStyle.speaking.width) * width) / 100) * HDRatio + 2 * verticalSeatSpace
         seatLeft += seatWidthRatio * width + horizontalSeatSpace
         let seatHorizontalPitch = seatWidthRatio * width + horizontalSeatSpace
         // across the bottom
@@ -288,16 +293,13 @@ class ViewerRecorder extends ViewerRecorderLogic {
           agendaStyle.width = width - agendaStyle.left - 2 * horizontalSeatSpace
         agendaStyle.height = agendaStyle.width
 
-        buttonBarStyle.width = (parseInt(seatStyle.speaking.width) * 7) / 5 + 'vw' // three are 7 buttons, 5 should be under the speaking window
-        buttonBarStyle.left = (100 - parseInt(buttonBarStyle.width)) / 2 + 'vw'
-        buttonBarStyle.height = ((((parseInt(buttonBarStyle.width) / 7) * 140) / 100) * width * 0.8) / 100 + 'px' // there are 7 buttons. the aspect ratio of the button is 100 wide by 140 tall and we are scaling the icon to 80% of it's div
       } else {
         const speakingWidthRatio = 0.5
         const nextUpWidthRatio = 0.2
         const seatWidthRatio = 0.2
         const verticalSeatSpaceRatio = 0.05
         const horizontalSeatSpaceRatio = 0.0125
-        const navBarHeightRatio = 0.08
+        const navBarHeightRatio = 0.06
 
         const verticalSeatSpace = Math.max(verticalSeatSpaceRatio * height, titleHeight)
         const horizontalSeatSpace = Math.max(horizontalSeatSpaceRatio * width, fontSize)
@@ -311,13 +313,18 @@ class ViewerRecorder extends ViewerRecorderLogic {
         seatStyle.nextUp.width = nextUpWidthRatio * 100 + 'vw'
 
         let seat = 2
+
         let seatTop = seatStyle.nextUp.top + nextUpWidthRatio * HDRatio * width + verticalSeatSpace
         let seatLeft = horizontalSeatSpace
         let seatHorizontalPitch = seatWidthRatio * width + horizontalSeatSpace
         let seatVerticalPitch = seatWidthRatio * HDRatio * width + verticalSeatSpace
 
+        buttonBarStyle.width = (parseInt(seatStyle.speaking.width) * 7) / 7 + 'vw' // three are 7 buttons, 6 should be under the speaking window
+        buttonBarStyle.left = (100 - parseInt(buttonBarStyle.width)) / 2 + 'vw'
+        buttonBarStyle.height = ((((parseInt(buttonBarStyle.width) / 7) * 140) / 100) * width * 0.8) / 100 + 'px' // there are 7 buttons. the aspect ratio of the button is 100 wide by 140 tall and we are scaling the icon to 80% of it's div
+
         // down the left side
-        while (seatTop + seatVerticalPitch < height && seat <= 7) {
+        while (seatTop + seatVerticalPitch < (height - parseInt(buttonBarStyle.height)) && seat <= 7) {
           seatStyle['seat' + seat].top = seatTop
           seatStyle['seat' + seat].left = seatLeft
           seatStyle['seat' + seat].width = seatWidthRatio * 100 + 'vw'
@@ -325,7 +332,8 @@ class ViewerRecorder extends ViewerRecorderLogic {
           seat++
         }
 
-        seatTop = height - seatWidthRatio * HDRatio * width - verticalSeatSpace
+        //seatTop = height - seatWidthRatio * HDRatio * width - verticalSeatSpace
+        seatTop = parseInt(seatStyle.speaking.top) + ((parseInt(seatStyle.speaking.width) * width) / 100) * HDRatio + 1 * verticalSeatSpace
         seatLeft += seatHorizontalPitch
 
         // across the bottom
@@ -357,10 +365,6 @@ class ViewerRecorder extends ViewerRecorderLogic {
         if (agendaStyle.left + agendaStyle.width > width)
           agendaStyle.width = width - agendaStyle.left - 2 * horizontalSeatSpace
         agendaStyle.height = Math.max(0.175 * width, 20 * fontSize)
-
-        buttonBarStyle.width = (parseInt(seatStyle.speaking.width) * 7) / 5 + 'vw' // three are 7 buttons, 5 should be under the speaking window
-        buttonBarStyle.left = (100 - parseInt(buttonBarStyle.width)) / 2 + 'vw'
-        buttonBarStyle.height = ((((parseInt(buttonBarStyle.width) / 7) * 140) / 100) * width * 0.8) / 100 + 'px' // there are 7 buttons. the aspect ratio of the button is 100 wide by 140 tall and we are scaling the icon to 80% of it's div
       }
     } else {
       // portrait mode
@@ -525,7 +529,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
   }
 
   preventPortraitRecording = () => {
-    if (this.props.browserConfig.type !== 'phone') return // nothing to do here if not a phone
+    if (this.props.browserConfig?.type !== 'phone') return // nothing to do here if not a phone
     const { isPortraitPhoneRecording } = this.state
     const portraitMode = typeof window !== 'undefined' && window.innerWidth < window.innerHeight
     if (isPortraitPhoneRecording && !portraitMode) {
@@ -609,7 +613,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
     const innerWidth = typeof window !== 'undefined' ? window.innerWidth : 1920
     const humanSpeaking = this.speakingNow() === 'human'
     const ifShowPreamble = this.props.ccState.participants.human && !opening.noPreamble && !intro && !begin && !done
-    const bot = browserConfig.type === 'bot'
+    const bot = browserConfig?.type === 'bot'
 
     const recordingPlaceholderBar = () => {
       if (participants.human) {
@@ -654,7 +658,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
         <div className={cx(classes['outerBox'], classes['beginBox'])}>
           <div style={{ width: '100%', height: '100%', display: 'table' }}>
             <div style={{ display: 'table-cell', verticalAlign: 'middle', textAlign: 'center' }}>
-              <BeginButton onClick={this.beginButton} {...this.props.beginButton} />
+              <BeginButton disabled={this.props.autoCameraStart && !this.cameraStream} onClick={this.beginButton} {...this.props.beginButton} />
             </div>
           </div>
         </div>
@@ -803,6 +807,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
     }
 
     const renderHangupButton = () =>
+      !hangupButton.disabled &&
       !ifShowPreamble &&
       !hungUp &&
       this.props.ccState.participants.human && (
@@ -902,7 +907,8 @@ class ViewerRecorder extends ViewerRecorderLogic {
               )}
               style={agendaStyle}
               agendaItem={
-                (participants.moderator && participants.moderator.agenda && participants.moderator.agenda[round]) ||
+                (Array.isArray(participants?.moderator?.speaking?.[round]) && participants?.moderator?.agenda?.[round][this.state.moderatorSpeakingIndex || (this.state.seatOffset !== 0 ? (participants?.moderator?.agenda?.[round]?.length - 1) : 0)]) ||
+                (participants?.moderator?.agenda?.[round]) ||
                 (this.props.agenda && this.props.agenda[round])
               }
               prevSection={this.prevSection.bind(this)}
@@ -913,9 +919,9 @@ class ViewerRecorder extends ViewerRecorderLogic {
             className={cx(
               classes['countdown'],
               humanSpeaking &&
-                this.getTimeLimit() &&
-                (this.rerecord || !this.props.ccState.participants.human.speakingObjectURLs[round]) &&
-                classes['counting'],
+              this.getTimeLimit() &&
+              (this.rerecord || !this.props.ccState.participants.human.speakingObjectURLs[round]) &&
+              classes['counting'],
               talkative && classes['talkative'],
               warmup && classes['warmup']
             )}
@@ -946,7 +952,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
               onCanNotRecordHere={status => (
                 dispatch({ type: dispatch.TYPES.CanNotRecordHere }), (this.canNotRecordHere = status)
               )}
-              onCameraStream={stream => (this.cameraStream = stream)}
+              onCameraStream={stream => (this.cameraStream = stream, typeof micCameraConstraintsState.micIndex === 'undefined' && navigator.mediaDevices.dispatchEvent(new Event('devicechange')) /* if the user has just allowed the audio/video we need to update the micCameraConstraintsState */)}
               onCameraChange={() => this.nextMediaState('human')}
               constraints={micCameraConstraintsState.constraints}
             />
@@ -968,7 +974,7 @@ class ViewerRecorder extends ViewerRecorderLogic {
             isRecording={isRecording}
             buttonLogic={this.buttonList}
           />
-          {!participants.human && !bot && beginOverlay()}
+          {!bot && beginOverlay()}
           {permissionOverlay()}
           {waitingOnModeratorOverlay()}
           {renderHangupButton()}
@@ -1052,7 +1058,7 @@ const styles = {
     },
   },
   hangUpButton: {
-    right: 0,
+    right: '5vw',
     position: 'absolute',
   },
   finishButton: {
